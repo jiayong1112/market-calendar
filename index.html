@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketCal — Global Financial & Economic Calendar | 财经日历</title>
+  <meta name="description" content="Lightweight Moomoo-style Financial & Economic Calendar covering Macro Data, Earnings, IPOs, Dividends, and Global Market Holidays." />
+  <style>
+    :root {
+      --brand: #ff6900;
+      --brand-hover: #ff7f24;
+      --brand-soft: rgba(255, 105, 0, 0.14);
+      --brand-border: rgba(255, 105, 0, 0.38);
+
+      --bg-page: #0b0e14;
+      --bg-surface: #131822;
+      --bg-elevated: #1a2130;
+      --bg-hover: #20293b;
+      --bg-input: #0f141d;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --border: #232c3d;
+      --border-subtle: #1b2230;
+
+      --up: #10b981;
+      --up-soft: rgba(16, 185, 129, 0.14);
+      --down: #ef4444;
+      --down-soft: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.14);
+
+      --star-on: #ff8a00;
+      --star-off: #334155;
+
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.48);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --bg-input: #f8fafc;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --border: #e2e8f0;
+      --border-subtle: #edf2f7;
+
+      --star-off: #cbd5e1;
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff6900 0%, #ff9838 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(255, 105, 0, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .market-clocks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .dot.open {
+      background: var(--up);
+      box-shadow: 0 0 0 3px var(--up-soft);
+    }
+
+    .dot.pre {
+      background: var(--warn);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-select, .ctrl-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-select:hover, .ctrl-btn:hover {
+      border-color: var(--brand);
+      background: var(--bg-hover);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* KPI Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .summary-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .summary-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Date Strip Panel */
+    .date-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .date-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .month-heading {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-clock {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .segmented button {
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .week-strip-wrap {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-arrow {
+      width: 36px;
+      height: 62px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: all 0.15s;
+    }
+
+    .nav-arrow:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .day-card {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .day-card:hover {
+      border-color: var(--brand-border);
+      background: var(--bg-hover);
+    }
+
+    .day-card.selected {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .day-card.is-today .day-num {
+      color: var(--brand);
+    }
+
+    .day-card.selected .day-num,
+    .day-card.selected .day-name {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .day-name {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .day-num {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .day-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 8px;
+    }
+
+    .mini-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .mini-dot.macro { background: #3b82f6; }
+    .mini-dot.earnings { background: #ff6900; }
+    .mini-dot.ipo { background: #a855f7; }
+    .mini-dot.dividend { background: #10b981; }
+    .mini-dot.holiday { background: #f59e0b; }
+
+    .day-count {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Tabs & Filters Panel */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .category-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      padding: 13px 14px 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .cat-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .cat-tab.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .cat-tab.active .tab-badge {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand-border);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .pill-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--brand-border);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 300px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 34px;
+      padding: 0 30px 0 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--brand);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Calendar Stream */
+    .calendar-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .date-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .date-section-header {
+      padding: 11px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .date-section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .today-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .holiday-banner {
+      padding: 10px 16px;
+      background: var(--warn-soft);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--warn);
+      font-weight: 500;
+      flex-wrap: wrap;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .event-row {
+      display: grid;
+      grid-template-columns: 88px 86px 68px minmax(210px, 1.5fr) minmax(240px, 1.3fr) 104px;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.14s ease;
+      cursor: pointer;
+    }
+
+    .event-row:last-child {
+      border-bottom: none;
+    }
+
+    .event-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .col-time {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .session-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    .session-tag.bmo { background: var(--info-soft); color: var(--info); }
+    .session-tag.amc { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+    .session-tag.allday { background: var(--warn-soft); color: var(--warn); }
+
+    .col-market {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .flag {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .stars {
+      font-size: 13px;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    .star-on { color: var(--star-on); }
+    .star-off { color: var(--star-off); }
+
+    .col-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ticker-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .type-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .type-chip.macro { background: var(--info-soft); color: var(--info); }
+    .type-chip.earnings { background: var(--brand-soft); color: var(--brand); }
+    .type-chip.ipo { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+    .type-chip.dividend { background: var(--up-soft); color: var(--up); }
+    .type-chip.holiday { background: var(--warn-soft); color: var(--warn); }
+
+    .event-title-wrap {
+      min-width: 0;
+    }
+
+    .event-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .ticker-code {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .event-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Metrics Grid inside Row */
+    .col-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .metric-val.beat { color: var(--up); }
+    .metric-val.miss { color: var(--down); }
+    .metric-val.pending { color: var(--text-muted); font-weight: 500; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .status-pill.beat { background: var(--up-soft); color: var(--up); }
+    .status-pill.miss { background: var(--down-soft); color: var(--down); }
+    .status-pill.upcoming { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    /* Row Actions */
+    .col-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .icon-btn.starred {
+      color: var(--star-on);
+      border-color: rgba(255, 138, 0, 0.45);
+      background: rgba(255, 138, 0, 0.12);
+    }
+
+    .icon-btn.reminded {
+      color: var(--up);
+      border-color: rgba(16, 185, 129, 0.4);
+      background: var(--up-soft);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      font-size: 34px;
+      margin-bottom: 4px;
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 7, 13, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .detail-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .chart-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--brand);
+    }
+
+    /* Footer */
+    .footer {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-btn:hover {
+      color: var(--brand);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 120;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .event-row {
+        grid-template-columns: 78px 1fr auto;
+        grid-template-areas:
+          "time main actions"
+          "market metrics metrics";
+        gap: 8px 12px;
+      }
+      .col-time { grid-area: time; }
+      .col-main { grid-area: main; }
+      .col-actions { grid-area: actions; }
+      .col-market { grid-area: market; }
+      .col-stars { display: none; }
+      .col-metrics { grid-area: metrics; }
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .week-strip {
+        gap: 4px;
+      }
+      .day-card {
+        padding: 6px 2px;
+      }
+      .day-num {
+        font-size: 14px;
+      }
+      .market-clocks {
+        display: none;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div>
+          <div class="brand-title">
+            <span id="uiBrandTitle">MarketCal</span>
+            <span class="brand-badge" id="uiBrandBadge">财经日历</span>
+          </div>
+          <div class="brand-sub" id="uiBrandSub">Macro · Earnings · IPOs · Dividends · Holidays</div>
+        </div>
+      </div>
+
+      <div class="market-clocks" id="marketSessions"></div>
+
+      <div class="header-actions">
+        <select id="tzSelect" class="ctrl-select" aria-label="Timezone">
+          <option value="local">🌐 Local Time</option>
+          <option value="America/New_York">🇺🇸 New York (ET)</option>
+          <option value="Asia/Hong_Kong">🇭🇰 HK / Beijing (UTC+8)</option>
+          <option value="Asia/Tokyo">🇯🇵 Tokyo (JST)</option>
+          <option value="UTC">🕒 UTC</option>
+        </select>
+        <button id="langBtn" class="ctrl-btn" title="Switch Language">EN / 中文</button>
+        <button id="themeBtn" class="ctrl-btn" title="Toggle Theme">☀️</button>
+        <button id="digestBtn" class="ctrl-btn" title="Copy Digest">📋 <span id="uiCopyDigest">Digest</span></button>
+        <button id="addEventBtn" class="ctrl-btn primary">＋ <span id="uiAddEvent">Add Event</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <!-- KPI Summary Strip -->
+    <section class="summary-grid" id="summaryGrid"></section>
+
+    <!-- Moomoo-Style Week Timeline Navigator -->
+    <section class="date-panel">
+      <div class="date-toolbar">
+        <div class="month-heading">
+          <span id="currentMonthLabel">—</span>
+          <span class="live-clock" id="liveClockLabel">--:--:--</span>
+        </div>
+
+        <div class="date-controls">
+          <div class="segmented" role="tablist">
+            <button id="modeDayBtn" type="button">Selected Day</button>
+            <button id="modeWeekBtn" class="active" type="button">Whole Week</button>
+          </div>
+          <input type="date" id="datePickerInput" class="ctrl-select" aria-label="Jump to date" />
+          <button id="todayBtn" class="ctrl-btn" type="button">Today</button>
+        </div>
+      </div>
+
+      <div class="week-strip-wrap">
+        <button class="nav-arrow" id="prevWeekBtn" title="Previous Week" aria-label="Previous Week">◀</button>
+        <div class="week-strip" id="weekStrip"></div>
+        <button class="nav-arrow" id="nextWeekBtn" title="Next Week" aria-label="Next Week">▶</button>
+      </div>
+    </section>
+
+    <!-- Category Tabs & Multi-Dimensional Filters -->
+    <section class="filter-panel">
+      <div class="category-tabs" id="categoryTabs"></div>
+
+      <div class="filter-row">
+        <div class="filter-group" id="regionFilters"></div>
+
+        <div class="filter-group">
+          <button class="pill-btn" id="highOnlyBtn" type="button">★★★ <span id="uiHighImpact">High Impact</span></button>
+          <button class="pill-btn" id="watchlistOnlyBtn" type="button">★ <span id="uiWatchlist">Watchlist</span></button>
+          <button class="pill-btn" id="resetFilterBtn" type="button">↺ <span id="uiReset">Reset</span></button>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search CPI, NVDA, Fed, IPO..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar Events Stream -->
+    <section class="calendar-stream" id="calendarStream"></section>
+  </main>
+
+  <!-- Footer with JSON Import / Export for GitHub Customization -->
+  <footer class="footer">
+    <div>
+      <span id="uiFooterNote">Demo market schedule seeded dynamically around the active week. Built as a standalone HTML file for GitHub Pages.</span>
+    </div>
+    <div class="footer-links">
+      <button class="link-btn" id="exportJsonBtn" type="button">Export JSON</button>
+      <label class="link-btn" style="cursor:pointer;">
+        Import JSON
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+      </label>
+      <button class="link-btn" id="resetDataBtn" type="button">Reset Default Data</button>
+    </div>
+  </footer>
+
+  <!-- Event Detail Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;" id="modalBadges"></div>
+          <h3 id="modalTitle" style="font-size:17px;font-weight:700;">—</h3>
+          <div id="modalMeta" style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">—</div>
+        </div>
+        <button class="icon-btn" id="closeDetailBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="ctrl-btn primary" id="modalIcsBtn" type="button">📅 Add .ics Reminder</button>
+          <a class="ctrl-btn" id="modalGcalLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Google Calendar ↗</a>
+        </div>
+        <button class="ctrl-btn" id="modalDeleteBtn" type="button" style="color:var(--down);display:none;">🗑 Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Event Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="uiAddModalTitle" style="font-size:17px;font-weight:700;">Add Custom Market Event</h3>
+          <div id="uiAddModalSub" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Saved locally in your browser (and exportable as JSON).</div>
+        </div>
+        <button class="icon-btn" id="closeAddBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="addEventForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="fCategory">Category</label>
+              <select id="fCategory" required>
+                <option value="macro">Economic Data (宏观数据)</option>
+                <option value="earnings">Earnings (财报)</option>
+                <option value="ipo">IPO (新股)</option>
+                <option value="dividend">Dividend (分红派息)</option>
+                <option value="holiday">Market Holiday (休市安排)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fRegion">Market / Region</label>
+              <select id="fRegion" required>
+                <option value="US">🇺🇸 US</option>
+                <option value="HK">🇭🇰 HK</option>
+                <option value="CN">🇨🇳 CN</option>
+                <option value="JP">🇯🇵 JP</option>
+                <option value="EU">🇪🇺 EU</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fDate">Date</label>
+              <input type="date" id="fDate" required />
+            </div>
+            <div class="form-field">
+              <label for="fTime">Time (Local) — leave empty for All-Day</label>
+              <input type="time" id="fTime" value="09:30" />
+            </div>
+            <div class="form-field full">
+              <label for="fTitle">Event / Indicator / Company Name</label>
+              <input type="text" id="fTitle" placeholder="e.g. US Core CPI (YoY) or NVIDIA Q4 Earnings" required />
+            </div>
+            <div class="form-field">
+              <label for="fTicker">Ticker / Period (Optional)</label>
+              <input type="text" id="fTicker" placeholder="e.g. NVDA, 0700.HK, Dec" />
+            </div>
+            <div class="form-field">
+              <label for="fImportance">Importance</label>
+              <select id="fImportance">
+                <option value="3">★★★ High (3 Stars)</option>
+                <option value="2">★★☆ Medium (2 Stars)</option>
+                <option value="1">★☆☆ Low (1 Star)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fActual">Actual / Offer Price / Div</label>
+              <input type="text" id="fActual" placeholder="e.g. 2.8% or --" />
+            </div>
+            <div class="form-field">
+              <label for="fForecast">Forecast / EPS Est</label>
+              <input type="text" id="fForecast" placeholder="e.g. 2.9% or $0.85" />
+            </div>
+            <div class="form-field">
+              <label for="fPrevious">Previous / Rev Est</label>
+              <input type="text" id="fPrevious" placeholder="e.g. 3.0% or $38.2B" />
+            </div>
+            <div class="form-field">
+              <label for="fSession">Session Tag (Optional)</label>
+              <select id="fSession">
+                <option value="">Timed Release</option>
+                <option value="BMO">Pre-Market (盘前 BMO)</option>
+                <option value="AMC">After-Hours (盘后 AMC)</option>
+                <option value="ALLDAY">All-Day (全天)</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label for="fNotes">Market Impact / Notes</label>
+              <textarea id="fNotes" rows="2" placeholder="Key things to watch..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="ctrl-btn" id="cancelAddBtn">Cancel</button>
+          <button type="submit" class="ctrl-btn primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       MarketCal — Standalone Financial Calendar (Moomoo-inspired)
+       Single-file HTML/CSS/JS ready for GitHub & GitHub Pages.
+       ========================================================================= */
+
+    // Optional GitHub Pages data feed: set to "./events.json" if you add an events.json file to your repo
+    const EXTERNAL_JSON_URL = "";
+
+    const STORAGE_KEYS = {
+      CUSTOM_EVENTS: "marketcal_custom_events_v1",
+      WATCHLIST: "marketcal_watchlist_v1",
+      REMINDERS: "marketcal_reminders_v1",
+      LANG: "marketcal_lang_v1",
+      THEME: "marketcal_theme_v1",
+      TZ: "marketcal_tz_v1"
+    };
+
+    const FLAGS = {
+      US: "🇺🇸",
+      CN: "🇨🇳",
+      HK: "🇭🇰",
+      JP: "🇯🇵",
+      EU: "🇪🇺",
+      UK: "🇬🇧"
+    };
+
+    const I18N = {
+      en: {
+        brandBadge: "Financial Calendar",
+        brandSub: "Macro · Earnings · IPOs · Dividends · Holidays",
+        copyDigest: "Copy Digest",
+        addEvent: "Add Event",
+        modeDay: "Selected Day",
+        modeWeek: "Whole Week",
+        today: "Today",
+        highImpact: "High Impact",
+        watchlist: "Watchlist",
+        reset: "Reset",
+        searchPlaceholder: "Search CPI, NVDA, Fed, BoJ, IPO...",
+        catAll: "All Events",
+        catMacro: "Economic Data",
+        catEarnings: "Earnings",
+        catIpo: "IPOs",
+        catDividend: "Dividends",
+        catHoliday: "Holidays",
+        regAll: "All Markets",
+        kpiTotal: "Scheduled Events",
+        kpiTotalSub: "In current view",
+        kpiHigh: "High Impact (★★★)",
+        kpiHighSub: "Key market movers",
+        kpiEarnings: "Earnings Releases",
+        kpiEarningsSub: "US / HK / JP / CN",
+        kpiWatch: "Watchlist & Alerts",
+        kpiWatchSub: "Starred items",
+        actual: "Actual",
+        forecast: "Forecast",
+        previous: "Previous",
+        epsEst: "EPS (Act / Est)",
+        revEst: "Revenue (Act / Est)",
+        offerPrice: "Offer Price",
+        dealSize: "Deal Size",
+        listingStatus: "Status",
+        divAmount: "Dividend",
+        divYield: "Yield",
+        payDate: "Pay Date",
+        bmo: "Pre-Mkt",
+        amc: "After-Hrs",
+        allDay: "All-Day",
+        beat: "Beat",
+        miss: "Below Est",
+        pending: "Upcoming",
+        emptyTitle: "No market events match your current filter",
+        emptySub: "Try switching to 'Whole Week' view or resetting filters.",
+        footerNote: "Template market schedule dynamically anchored to the current week. Ready for GitHub Pages.",
+        historyTitle: "Recent Historical Releases (Actual vs Forecast)",
+        impactTitle: "Indicator Overview & Market Impact",
+        icsAdded: "Calendar (.ics) reminder downloaded",
+        digestCopied: "Daily market calendar digest copied to clipboard!",
+        eventAdded: "Custom event added to calendar",
+        eventDeleted: "Custom event deleted"
+      },
+      zh: {
+        brandBadge: "财经日历",
+        brandSub: "宏观经济 · 财报 · 新股 · 分红派息 · 休市安排",
+        copyDigest: "复制简报",
+        addEvent: "添加事件",
+        modeDay: "按日查看",
+        modeWeek: "本周汇总",
+        today: "回到今天",
+        highImpact: "仅看重要",
+        watchlist: "仅看自选",
+        reset: "重置筛选",
+        searchPlaceholder: "搜索 CPI、非农、NVDA、腾讯、新股...",
+        catAll: "全部",
+        catMacro: "经济数据",
+        catEarnings: "财报日历",
+        catIpo: "新股日历",
+        catDividend: "分红派息",
+        catHoliday: "休市安排",
+        regAll: "全部市场",
+        kpiTotal: "日程事件总数",
+        kpiTotalSub: "当前视图范围内",
+        kpiHigh: "三星重磅 (★★★)",
+        kpiHighSub: "重点关注波动指标",
+        kpiEarnings: "重点公司财报",
+        kpiEarningsSub: "覆盖美股/港股/日股",
+        kpiWatch: "自选与日历提醒",
+        kpiWatchSub: "已收藏跟踪项目",
+        actual: "公布值",
+        forecast: "预测值",
+        previous: "前值",
+        epsEst: "每股收益(实/预)",
+        revEst: "营收(实/预)",
+        offerPrice: "招股价",
+        dealSize: "募资规模",
+        listingStatus: "状态",
+        divAmount: "每股派息",
+        divYield: "股息率",
+        payDate: "派息日",
+        bmo: "盘前",
+        amc: "盘后",
+        allDay: "全天",
+        beat: "超预期",
+        miss: "低于预期",
+        pending: "待公布",
+        emptyTitle: "当前筛选条件下暂无财经事件",
+        emptySub: "可尝试切换至「本周汇总」或点击重置筛选。",
+        footerNote: "内置演示数据自动锚定当前自然周，支持添加自定义事件与导入/导出 JSON，可直接部署至 GitHub Pages。",
+        historyTitle: "近期历史数据走势（公布值 vs 预测值）",
+        impactTitle: "指标解读与市场影响",
+        icsAdded: "已生成并下载 .ics 日历提醒文件",
+        digestCopied: "财经日历简报已复制到剪贴板！",
+        eventAdded: "自定义事件已保存",
+        eventDeleted: "已删除自定义事件"
+      }
+    };
+
+    /* Helper: Format Date YYYY-MM-DD */
+    function toYMD(dateObj, tz) {
+      const options = { year: "numeric", month: "2-digit", day: "2-digit" };
+      if (tz && tz !== "local") options.timeZone = tz;
+      const parts = new Intl.DateTimeFormat("en-CA", options).formatToParts(dateObj);
+      const y = parts.find(p => p.type === "year").value;
+      const m = parts.find(p => p.type === "month").value;
+      const d = parts.find(p => p.type === "day").value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function toHM(dateObj, tz) {
+      const options = { hour: "2-digit", minute: "2-digit", hour12: false };
+      if (tz && tz !== "local") options.timeZone = tz;
+      return new Intl.DateTimeFormat("en-GB", options).format(dateObj);
+    }
+
+    function parseYMD(ymd) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0);
+    }
+
+    function addDaysYMD(ymd, delta) {
+      const dt = parseYMD(ymd);
+      dt.setDate(dt.getDate() + delta);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMondayYMD(ymd) {
+      const dt = parseYMD(ymd);
+      const day = dt.getDay(); // 0 Sun .. 6 Sat
+      const diff = day === 0 ? -6 : 1 - day;
+      return addDaysYMD(ymd, diff);
+    }
+
+    function makeUtcTimestamp(ymd, utcHour, utcMin) {
+      const [y, m, d] = ymd.split("-").map(Number);
+      return Date.UTC(y, m - 1, d, utcHour, utcMin, 0);
+    }
+
+    /* =========================================================================
+       DATA CONFIGURATION: Dynamic Multi-Week Financial Schedule + Fixed Holidays
+       Edit or replace this generator, or load your own JSON via Import JSON.
+       ========================================================================= */
+    function buildDefaultEvents() {
+      const todayLocalYMD = toYMD(new Date(), "local");
+      const baseMon = getMondayYMD(todayLocalYMD);
+      const events = [];
+
+      // Helper to push timed UTC events anchored to Monday + offset
+      function addTimed(id, weekOffset, dayOffset, utcH, utcM, item) {
+        const ymd = addDaysYMD(baseMon, weekOffset * 7 + dayOffset);
+        events.push({
+          id,
+          ts: makeUtcTimestamp(ymd, utcH, utcM),
+          dateStr: ymd,
+          allDay: false,
+          ...item
+        });
+      }
+
+      function addAllDay(id, ymd, item) {
+        events.push({
+          id,
+          ts: makeUtcTimestamp(ymd, 0, 0),
+          dateStr: ymd,
+          allDay: true,
+          ...item
+        });
+      }
+
+      // Current Week (weekOffset = 0)
+      addTimed("m-cn-lpr", 0, 0, 1, 15, {
+        category: "macro",
+        region: "CN",
+        importance: 3,
+        titleEn: "PBoC Loan Prime Rate (1Y / 5Y LPR)",
+        titleZh: "中国央行一年期 / 五年期 LPR 报价",
+        period: "Monthly",
+        actual: "3.10%",
+        forecast: "3.10%",
+        previous: "3.10%",
+        outcome: "inline",
+        descEn: "Benchmark lending rates set monthly by the People's Bank of China, guiding corporate and mortgage borrowing costs across mainland China.",
+        descZh: "中国人民银行授权全国银行间同业拆借中心公布的贷款市场报价利率，直接影响企业信贷与房贷利率定价。",
+        history: [
+          { label: "Jul", act: 3.35, est: 3.45 },
+          { label: "Aug", act: 3.35, est: 3.35 },
+          { label: "Sep", act: 3.35, est: 3.35 },
+          { label: "Oct", act: 3.10, est: 3.15 },
+          { label: "Nov", act: 3.10, est: 3.10 },
+          { label: "Cur", act: 3.10, est: 3.10 }
+        ]
+      });
+
+      addTimed("m-us-cb-conf", 0, 0, 15, 0, {
+        category: "macro",
+        region: "US",
+        importance: 2,
+        titleEn: "US CB Consumer Confidence Index",
+        titleZh: "美国谘商会消费者信心指数",
+        period: "Monthly",
+        actual: "104.7",
+        forecast: "103.2",
+        previous: "102.8",
+        outcome: "beat",
+        descEn: "Measures household confidence in business conditions, labor market strength, and near-term consumer spending appetite.",
+        descZh: "衡量美国消费者对当前经济状况与未来就业收入预期的重要领先指标，高于预期通常利好美元与消费板块。",
+        history: [
+          { label: "P-5", act: 100.4, est: 100.0 },
+          { label: "P-4", act: 103.3, est: 100.7 },
+          { label: "P-3", act: 99.2, est: 103.8 },
+          { label: "P-2", act: 108.7, est: 99.5 },
+          { label: "P-1", act: 102.8, est: 103.0 },
+          { label: "Cur", act: 104.7, est: 103.2 }
+        ]
+      });
+
+      addTimed("e-mu", 0, 0, 21, 5, {
+        category: "earnings",
+        region: "US",
+        importance: 3,
+        ticker: "MU",
+        session: "AMC",
+        titleEn: "Micron Technology Quarterly Earnings",
+        titleZh: "美光科技 (Micron) 季度财报",
+        actual: "$1.79",
+        forecast: "$1.75",
+        previous: "$8.71B / $8.70B",
+        outcome: "beat",
+        descEn: "Key AI memory & HBM semiconductor bellwether. Investors watch HBM3E supply ramp and gross margin guidance.",
+        descZh: "全球存储芯片与 AI 高带宽内存 (HBM) 核心风向标，重点关注数据中心 HBM 营收指引及毛利率展望。",
+        history: [
+          { label: "Q-5", act: -0.95, est: -1.01 },
+          { label: "Q-4", act: 0.42, est: -0.25 },
+          { label: "Q-3", act: 0.62, est: 0.51 },
+          { label: "Q-2", act: 1.18, est: 1.11 },
+          { label: "Q-1", act: 1.54, est: 1.48 },
+          { label: "Cur", act: 1.79, est: 1.75 }
+        ]
+      });
+
+      addTimed("m-jp-boj-min", 0, 1, 23, 50, {
+        category: "macro",
+        region: "JP",
+        importance: 3,
+        titleEn: "BoJ Monetary Policy Meeting Minutes",
+        titleZh: "日本央行货币政策会议纪要",
+        period: "Policy",
+        actual: "Released",
+        forecast: "--",
+        previous: "--",
+        outcome: "inline",
+        descEn: "Detailed record of Bank of Japan policy board discussions on wage-inflation dynamics and rate normalization pace.",
+        descZh: "详尽披露日本央行政策委员会关于薪资通胀良性循环及加息路径的讨论细节，对日元与日股金融板块影响显著。"
+      });
+
+      addTimed("m-us-durable", 0, 1, 13, 30, {
+        category: "macro",
+        region: "US",
+        importance: 3,
+        titleEn: "US Core Durable Goods Orders (MoM)",
+        titleZh: "美国核心耐用品订单月率",
+        period: "Monthly",
+        actual: "0.4%",
+        forecast: "0.3%",
+        previous: "0.2%",
+        outcome: "beat",
+        descEn: "Tracks new orders placed with domestic manufacturers for long-lasting capital goods excluding transportation.",
+        descZh: "剔除运输设备后的美国制造业耐用品订单变化，反映企业设备投资与制造业景气度。",
+        history: [
+          { label: "P-5", act: -0.2, est: 0.1 },
+          { label: "P-4", act: 0.5, est: 0.1 },
+          { label: "P-3", act: 0.4, est: 0.2 },
+          { label: "P-2", act: 0.1, est: 0.2 },
+          { label: "P-1", act: 0.2, est: 0.1 },
+          { label: "Cur", act: 0.4, est: 0.3 }
+        ]
+      });
+
+      addTimed("e-nke", 0, 1, 21, 15, {
+        category: "earnings",
+        region: "US",
+        importance: 2,
+        ticker: "NKE",
+        session: "AMC",
+        titleEn: "NIKE, Inc. Quarterly Earnings",
+        titleZh: "耐克 (NIKE) 季度业绩发布",
+        actual: "$0.78",
+        forecast: "$0.63",
+        previous: "$12.35B / $12.13B",
+        outcome: "beat",
+        descEn: "Global sportswear leader; key metrics include North America & Greater China DTC inventory trends.",
+        descZh: "全球运动服饰龙头，市场重点聚焦北美及大中华区库存去化进度与全年毛利率指引。",
+        history: [
+          { label: "Q-4", act: 0.94, est: 0.75 },
+          { label: "Q-3", act: 0.98, est: 0.74 },
+          { label: "Q-2", act: 1.01, est: 0.83 },
+          { label: "Q-1", act: 0.70, est: 0.52 },
+          { label: "Cur", act: 0.78, est: 0.63 }
+        ]
+      });
+
+      addTimed("m-us-gdp", 0, 2, 13, 30, {
+        category: "macro",
+        region: "US",
+        importance: 3,
+        titleEn: "US Real GDP Annualized (QoQ)",
+        titleZh: "美国实际 GDP 年化季率终值",
+        period: "Quarterly",
+        actual: "3.1%",
+        forecast: "2.8%",
+        previous: "2.8%",
+        outcome: "beat",
+        descEn: "Broadest gauge of overall US economic output and real growth momentum.",
+        descZh: "衡量美国整体经济活动的最核心指标，表现强劲通常提振美股盈利预期但可能推升美债收益率。",
+        history: [
+          { label: "Q-5", act: 4.9, est: 4.3 },
+          { label: "Q-4", act: 3.4, est: 3.2 },
+          { label: "Q-3", act: 1.4, est: 1.3 },
+          { label: "Q-2", act: 3.0, est: 2.8 },
+          { label: "Q-1", act: 2.8, est: 2.8 },
+          { label: "Cur", act: 3.1, est: 2.8 }
+        ]
+      });
+
+      addAllDay("ipo-hk-tech", addDaysYMD(baseMon, 2), {
+        category: "ipo",
+        region: "HK",
+        importance: 2,
+        ticker: "02598.HK",
+        titleEn: "Horizon Robotics Cloud — HKEX Main Board Listing",
+        titleZh: "智航云科 — 港交所主板挂牌上市",
+        actual: "HK$12.80",
+        forecast: "HK$2.4B",
+        previous: "Listing / 今日上市",
+        outcome: "inline",
+        descEn: "Hong Kong Main Board technology IPO listing; gray market and first-day turnover watched closely.",
+        descZh: "港股主板科技新股首日挂牌交易，可关注暗盘表现、公开发售超额认购倍数及基石投资者锁定期。"
+      });
+
+      // Thursday (index 3) — rich events!
+      addTimed("m-us-jobless", 0, 3, 13, 30, {
+        category: "macro",
+        region: "US",
+        importance: 3,
+        titleEn: "US Initial Jobless Claims",
+        titleZh: "美国当周初请失业金人数",
+        period: "Weekly",
+        actual: "--",
+        forecast: "218K",
+        previous: "220K",
+        outcome: "pending",
+        descEn: "High-frequency weekly gauge of US labor market layoffs. Lower readings signal resilient employment.",
+        descZh: "每周公布的高频美国劳动力市场风向标，人数低于预期表明就业市场韧性较强。",
+        history: [
+          { label: "W-5", act: 215, est: 220 },
+          { label: "W-4", act: 213, est: 216 },
+          { label: "W-3", act: 224, est: 215 },
+          { label: "W-2", act: 242, est: 220 },
+          { label: "W-1", act: 220, est: 221 }
+        ]
+      });
+
+      addTimed("m-jp-tokyo-cpi", 0, 3, 23, 30, {
+        category: "macro",
+        region: "JP",
+        importance: 3,
+        titleEn: "Japan Tokyo Core CPI (YoY)",
+        titleZh: "日本东京核心 CPI 年率",
+        period: "Monthly",
+        actual: "--",
+        forecast: "2.5%",
+        previous: "2.2%",
+        outcome: "pending",
+        descEn: "Leading indicator for nationwide Japanese inflation trends, closely tracked ahead of BoJ rate meetings.",
+        descZh: "全国通胀数据的领先风向标，对日本央行下一次利率决议预期具有直接指引作用。",
+        history: [
+          { label: "P-5", act: 2.2, est: 2.2 },
+          { label: "P-4", act: 2.4, est: 2.2 },
+          { label: "P-3", act: 2.0, est: 2.0 },
+          { label: "P-2", act: 1.8, est: 1.7 },
+          { label: "P-1", act: 2.2, est: 2.1 }
+        ]
+      });
+
+      addAllDay("div-aapl", addDaysYMD(baseMon, 3), {
+        category: "dividend",
+        region: "US",
+        importance: 2,
+        ticker: "AAPL",
+        titleEn: "Apple Inc. — Quarterly Cash Dividend Ex-Date",
+        titleZh: "苹果 (Apple) — 季度现金分红除权除息日",
+        actual: "$0.25 / sh",
+        forecast: "0.42%",
+        previous: addDaysYMD(baseMon, 10),
+        outcome: "inline",
+        descEn: "Shareholders of record prior to the ex-dividend date qualify for the quarterly cash distribution.",
+        descZh: "于除净日前持有股票的投资人享有本次季度派息权益。"
+      });
+
+      addTimed("e-baba", 0, 3, 11, 30, {
+        category: "earnings",
+        region: "US",
+        importance: 3,
+        ticker: "BABA",
+        session: "BMO",
+        titleEn: "Alibaba Group Quarterly Results",
+        titleZh: "阿里巴巴 (BABA / 09988.HK) 季度财报",
+        actual: "--",
+        forecast: "$2.68",
+        previous: "-- / $38.4B",
+        outcome: "pending",
+        descEn: "Focus on Taobao & Tmall GMV monetization, Cloud AI revenue acceleration, and share buyback pace.",
+        descZh: "重点关注淘天集团 CMR 增速、阿里云 AI 相关收入增长及股份回购执行力度。",
+        history: [
+          { label: "Q-4", act: 2.67, est: 2.65 },
+          { label: "Q-3", act: 1.40, est: 1.42 },
+          { label: "Q-2", act: 2.26, est: 2.08 },
+          { label: "Q-1", act: 2.15, est: 2.09 }
+        ]
+      });
+
+      // Friday (index 4)
+      addTimed("m-cn-ind-profit", 0, 4, 1, 30, {
+        category: "macro",
+        region: "CN",
+        importance: 2,
+        titleEn: "China Industrial Profits (YTD YoY)",
+        titleZh: "中国规模以上工业企业利润年率",
+        period: "Monthly",
+        actual: "--",
+        forecast: "-3.8%",
+        previous: "-4.3%",
+        outcome: "pending",
+        descEn: "Measures profitability across major Chinese industrial enterprises and manufacturing margin recovery.",
+        descZh: "反映国内制造业及上游工业企业盈利修复节奏的重要宏观盈利指标。"
+      });
+
+      addTimed("m-us-pce", 0, 4, 13, 30, {
+        category: "macro",
+        region: "US",
+        importance: 3,
+        titleEn: "US Core PCE Price Index (YoY)",
+        titleZh: "美国核心 PCE 物价指数年率",
+        period: "Monthly",
+        actual: "--",
+        forecast: "2.8%",
+        previous: "2.8%",
+        outcome: "pending",
+        descEn: "The Federal Reserve's preferred underlying inflation gauge guiding FOMC interest rate decisions.",
+        descZh: "美联储最青睐的核心通胀衡量指标，直接左右市场对美联储降息节奏的定价。",
+        history: [
+          { label: "P-5", act: 2.6, est: 2.6 },
+          { label: "P-4", act: 2.6, est: 2.7 },
+          { label: "P-3", act: 2.7, est: 2.7 },
+          { label: "P-2", act: 2.7, est: 2.6 },
+          { label: "P-1", act: 2.8, est: 2.8 }
+        ]
+      });
+
+      addAllDay("ipo-us-ai", addDaysYMD(baseMon, 4), {
+        category: "ipo",
+        region: "US",
+        importance: 3,
+        ticker: "VRTX.IPO",
+        titleEn: "VertexAI Infrastructure — NASDAQ IPO Debut",
+        titleZh: "VertexAI 算力云 — 纳斯达克首日上市",
+        actual: "$18.00–$20.00",
+        forecast: "$540M",
+        previous: "Pricing / 待定价",
+        outcome: "pending",
+        descEn: "Enterprise GPU orchestration platform debuting on NASDAQ Global Select Market.",
+        descZh: "企业级 AI 算力调度平台登陆纳斯达克全球精选市场。"
+      });
+
+      // Next Week Preview (weekOffset = 1)
+      addTimed("m-cn-pmi", 1, 1, 1, 30, {
+        category: "macro",
+        region: "CN",
+        importance: 3,
+        titleEn: "China NBS Manufacturing PMI",
+        titleZh: "中国官方制造业 PMI",
+        period: "Monthly",
+        actual: "--",
+        forecast: "50.3",
+        previous: "50.3",
+        outcome: "pending",
+        descEn: "Official survey of purchasing managers across Chinese state and large manufacturing enterprises. Above 50 indicates expansion.",
+        descZh: "国家统计局发布的制造业采购经理指数，50 为荣枯分水岭。"
+      });
+
+      addTimed("e-nvda-preview", 1, 2, 21, 20, {
+        category: "earnings",
+        region: "US",
+        importance: 3,
+        ticker: "NVDA",
+        session: "AMC",
+        titleEn: "NVIDIA Corp. Financial Update & AI Keynote",
+        titleZh: "英伟达 (NVIDIA) 业绩更新与数据中心展望",
+        actual: "--",
+        forecast: "$0.89",
+        previous: "-- / $39.5B",
+        outcome: "pending",
+        descEn: "Flagship AI accelerator demand, sovereign AI orders, and next-gen rack shipment cadence.",
+        descZh: "聚焦数据中心算力需求、新一代机柜出货节奏及毛利率指引。"
+      });
+
+      addAllDay("div-0700", addDaysYMD(baseMon, 10), {
+        category: "dividend",
+        region: "HK",
+        importance: 2,
+        ticker: "0700.HK",
+        titleEn: "Tencent Holdings — Dividend Record & Distribution",
+        titleZh: "腾讯控股 (0700.HK) — 股息权益登记与派发",
+        actual: "HK$3.40 / sh",
+        forecast: "0.84%",
+        previous: addDaysYMD(baseMon, 21),
+        outcome: "inline",
+        descEn: "Cash dividend schedule for Hong Kong-listed shares.",
+        descZh: "港股现金股息除净及派发日程。"
+      });
+
+      addTimed("m-us-ism", 1, 4, 15, 0, {
+        category: "macro",
+        region: "US",
+        importance: 3,
+        titleEn: "US ISM Manufacturing PMI",
+        titleZh: "美国 ISM 制造业 PMI",
+        period: "Monthly",
+        actual: "--",
+        forecast: "48.6",
+        previous: "48.4",
+        outcome: "pending",
+        descEn: "Leading indicator of US factory activity, new orders, prices paid, and manufacturing employment.",
+        descZh: "美国制造业景气度、新订单与物价支付分项的重要风向标。"
+      });
+
+      // Previous Week Reference (weekOffset = -1)
+      addTimed("m-us-fomc-prev", -1, 2, 19, 0, {
+        category: "macro",
+        region: "US",
+        importance: 3,
+        titleEn: "FOMC Federal Funds Rate Decision",
+        titleZh: "美联储 FOMC 利率决议及点阵图",
+        period: "Policy",
+        actual: "4.50%",
+        forecast: "4.50%",
+        previous: "4.75%",
+        outcome: "inline",
+        descEn: "Federal Open Market Committee target rate decision and Summary of Economic Projections (Dot Plot).",
+        descZh: "美联储联邦公开市场委员会利率决议及经济预测摘要（点阵图）。"
+      });
+
+      // Real Fixed Global Market Holidays (auto-appear when browsing those dates!)
+      const yearCur = new Date().getFullYear();
+      [yearCur, yearCur + 1].forEach(yr => {
+        addAllDay(`hol-xmas-eve-${yr}`, `${yr}-12-24`, {
+          category: "holiday",
+          region: "US",
+          importance: 2,
+          titleEn: "US & HK Markets — Christmas Eve Early Close (NYSE 1:00 PM ET / HKEX Half-Day)",
+          titleZh: "平安夜半日市 — 美股提前于美东 13:00 休市 / 港股下午休市",
+          actual: "Early Close",
+          forecast: "Half-Day",
+          previous: "NYSE / HKEX",
+          outcome: "inline",
+          descEn: "NYSE and NASDAQ close early at 1:00 PM ET on December 24. Hong Kong Exchange trades morning session only.",
+          descZh: "12月24日平安夜，纽交所与纳斯达克提前3小时收盘，港交所仅进行早盘交易。"
+        });
+
+        addAllDay(`hol-xmas-${yr}`, `${yr}-12-25`, {
+          category: "holiday",
+          region: "US",
+          importance: 3,
+          titleEn: "Christmas Day — US, HK, EU & UK Markets Closed",
+          titleZh: "圣诞节休市 — 美股、港股、欧洲主要交易所全天休市",
+          actual: "Closed",
+          forecast: "All Day",
+          previous: "US / HK / EU",
+          outcome: "inline",
+          descEn: "Major Western and Hong Kong equity and bond markets are closed all day for Christmas Day.",
+          descZh: "圣诞节假期，美国、香港、欧洲及英国证券市场全天休市，日本与A股照常交易（视周末而定）。"
+        });
+
+        addAllDay(`hol-boxing-${yr}`, `${yr}-12-26`, {
+          category: "holiday",
+          region: "HK",
+          importance: 2,
+          titleEn: "Boxing Day — HKEX & European Markets Closed (Weekday)",
+          titleZh: "节礼日假期 — 港交所及欧洲主要市场休市（如遇工作日）",
+          actual: "Holiday",
+          forecast: "HK / EU",
+          previous: "HKEX / LSE",
+          outcome: "inline",
+          descEn: "Hong Kong, UK, and major European exchanges observe Boxing Day holiday when falling on a weekday.",
+          descZh: "香港及英国、欧洲主要交易所节礼日休市安排。"
+        });
+
+        addAllDay(`hol-nye-${yr}`, `${yr}-12-31`, {
+          category: "holiday",
+          region: "JP",
+          importance: 2,
+          titleEn: "New Year's Eve — Tokyo Stock Exchange Closed / HKEX Half-Day",
+          titleZh: "除夕/大晦日 — 东京证券交易所休市 / 港股半日市",
+          actual: "Holiday / Early",
+          forecast: "JP / HK",
+          previous: "TSE / HKEX",
+          outcome: "inline",
+          descEn: "Tokyo Stock Exchange is closed on Dec 31; Hong Kong Exchange closes after the morning session.",
+          descZh: "12月31日东京证券交易所全天休市，港交所半日市，美股正常交易。"
+        });
+
+        addAllDay(`hol-nyd-${yr}`, `${yr}-01-01`, {
+          category: "holiday",
+          region: "US",
+          importance: 3,
+          titleEn: "New Year's Day — Global Markets Closed (US, HK, CN, JP, EU)",
+          titleZh: "元旦假期 — 全球主要股票市场全天休市",
+          actual: "Closed",
+          forecast: "Global",
+          previous: "All Exchanges",
+          outcome: "inline",
+          descEn: "Global equity markets across the US, Mainland China, Hong Kong, Japan, and Europe are closed for New Year's Day.",
+          descZh: "元旦假期，美股、港股、A股、日股及欧洲主要市场均全天休市。"
+        });
+      });
+
+      return events;
+    }
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      lang: localStorage.getItem(STORAGE_KEYS.LANG) || "en",
+      theme: localStorage.getItem(STORAGE_KEYS.THEME) || "dark",
+      tz: localStorage.getItem(STORAGE_KEYS.TZ) || "local",
+      selectedDate: toYMD(new Date(), "local"),
+      viewMode: "week", // "day" | "week" (defaults to week so weekends are never empty)
+      category: "all", // "all" | "macro" | "earnings" | "ipo" | "dividend" | "holiday"
+      region: "ALL",   // "ALL" | "US" | "HK" | "CN" | "JP" | "EU"
+      highOnly: false,
+      watchlistOnly: false,
+      search: "",
+      watchlist: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.WATCHLIST) || '["e-mu","e-baba","m-us-pce","m-us-jobless"]')),
+      reminders: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.REMINDERS) || "[]")),
+      baseEvents: buildDefaultEvents(),
+      customEvents: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_EVENTS) || "[]"),
+      activeModalEventId: null
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function getAllEvents() {
+      return [...state.baseEvents, ...state.customEvents].sort((a, b) => {
+        if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+        return a.ts - b.ts;
+      });
+    }
+
+    function getEventDateInTz(ev) {
+      if (ev.allDay) return ev.dateStr;
+      return toYMD(new Date(ev.ts), state.tz);
+    }
+
+    function getEventTimeInTz(ev) {
+      if (ev.allDay) return t("allDay");
+      return toHM(new Date(ev.ts), state.tz);
+    }
+
+    function saveSet(key, setObj) {
+      localStorage.setItem(key, JSON.stringify([...setObj]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    /* =========================================================================
+       LIVE MARKET STATUS & CLOCK
+       ========================================================================= */
+    function getMarketSessionStatus() {
+      const now = new Date();
+      function getParts(tz) {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+        const wd = parts.find(p => p.type === "weekday").value;
+        const h = Number(parts.find(p => p.type === "hour").value) % 24;
+        const m = Number(parts.find(p => p.type === "minute").value);
+        return { isWeekend: wd === "Sat" || wd === "Sun", mins: h * 60 + m };
+      }
+
+      const us = getParts("America/New_York");
+      let usState = "closed", usLabel = state.lang === "zh" ? "美股 休市" : "US Closed";
+      if (!us.isWeekend) {
+        if (us.mins >= 570 && us.mins < 960) {
+          usState = "open";
+          usLabel = state.lang === "zh" ? "美股 交易中" : "US Open";
+        } else if (us.mins >= 240 && us.mins < 570) {
+          usState = "pre";
+          usLabel = state.lang === "zh" ? "美股 盘前" : "US Pre-Mkt";
+        } else if (us.mins >= 960 && us.mins < 1200) {
+          usState = "pre";
+          usLabel = state.lang === "zh" ? "美股 盘后" : "US After-Hrs";
+        }
+      }
+
+      const hk = getParts("Asia/Hong_Kong");
+      let hkState = "closed", hkLabel = state.lang === "zh" ? "港股 休市" : "HK Closed";
+      if (!hk.isWeekend) {
+        if ((hk.mins >= 570 && hk.mins < 720) || (hk.mins >= 780 && hk.mins < 960)) {
+          hkState = "open";
+          hkLabel = state.lang === "zh" ? "港股 交易中" : "HK Open";
+        } else if (hk.mins >= 720 && hk.mins < 780) {
+          hkState = "pre";
+          hkLabel = state.lang === "zh" ? "港股 午间休市" : "HK Lunch";
+        }
+      }
+
+      const jp = getParts("Asia/Tokyo");
+      let jpState = "closed", jpLabel = state.lang === "zh" ? "日股 休市" : "JP Closed";
+      if (!jp.isWeekend) {
+        if ((jp.mins >= 540 && jp.mins < 690) || (jp.mins >= 750 && jp.mins < 930)) {
+          jpState = "open";
+          jpLabel = state.lang === "zh" ? "日股 交易中" : "JP Open";
+        }
+      }
+
+      return [
+        { flag: "🇺🇸", state: usState, label: usLabel },
+        { flag: "🇭🇰", state: hkState, label: hkLabel },
+        { flag: "🇯🇵", state: jpState, label: jpLabel }
+      ];
+    }
+
+    function updateClockAndSessions() {
+      const now = new Date();
+      const tzOpt = state.tz === "local" ? undefined : state.tz;
+      const timeStr = new Intl.DateTimeFormat("en-GB", {
+        timeZone: tzOpt,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+
+      const tzLabel = state.tz === "local"
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone
+        : state.tz;
+
+      document.getElementById("liveClockLabel").textContent = `${timeStr} (${tzLabel})`;
+
+      const sessions = getMarketSessionStatus();
+      document.getElementById("marketSessions").innerHTML = sessions
+        .map(s => `<span class="session-pill"><span class="dot ${s.state}"></span>${s.flag} ${s.label}</span>`)
+        .join("");
+    }
+
+    /* =========================================================================
+       FILTERING & RENDERING
+       ========================================================================= */
+    function getActiveDateSet() {
+      if (state.viewMode === "day") {
+        return new Set([state.selectedDate]);
+      }
+      const mon = getMondayYMD(state.selectedDate);
+      const set = new Set();
+      for (let i = 0; i < 7; i++) {
+        set.add(addDaysYMD(mon, i));
+      }
+      return set;
+    }
+
+    function matchesFilters(ev, ignoreCategory = false) {
+      if (!ignoreCategory && state.category !== "all" && ev.category !== state.category) {
+        return false;
+      }
+      if (state.region !== "ALL" && ev.region !== state.region) {
+        return false;
+      }
+      if (state.highOnly && ev.importance < 3) {
+        return false;
+      }
+      if (state.watchlistOnly && !state.watchlist.has(ev.id)) {
+        return false;
+      }
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        const hay = [
+          ev.titleEn,
+          ev.titleZh,
+          ev.ticker || "",
+          ev.region,
+          ev.category
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function renderStaticLabels() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("tzSelect").value = state.tz;
+
+      document.getElementById("uiBrandBadge").textContent = t("brandBadge");
+      document.getElementById("uiBrandSub").textContent = t("brandSub");
+      document.getElementById("uiCopyDigest").textContent = t("copyDigest");
+      document.getElementById("uiAddEvent").textContent = t("addEvent");
+
+      const dayBtn = document.getElementById("modeDayBtn");
+      const weekBtn = document.getElementById("modeWeekBtn");
+      dayBtn.textContent = t("modeDay");
+      weekBtn.textContent = t("modeWeek");
+      dayBtn.classList.toggle("active", state.viewMode === "day");
+      weekBtn.classList.toggle("active", state.viewMode === "week");
+
+      document.getElementById("todayBtn").textContent = t("today");
+      document.getElementById("datePickerInput").value = state.selectedDate;
+
+      document.getElementById("uiHighImpact").textContent = t("highImpact");
+      document.getElementById("uiWatchlist").textContent = t("watchlist");
+      document.getElementById("uiReset").textContent = t("reset");
+
+      document.getElementById("highOnlyBtn").classList.toggle("active", state.highOnly);
+      document.getElementById("watchlistOnlyBtn").classList.toggle("active", state.watchlistOnly);
+      document.getElementById("searchInput").placeholder = t("searchPlaceholder");
+      document.getElementById("uiFooterNote").textContent = t("footerNote");
+    }
+
+    function renderWeekStrip() {
+      const allEvents = getAllEvents();
+      const mon = getMondayYMD(state.selectedDate);
+      const todayYMD = toYMD(new Date(), state.tz);
+
+      const dtSelected = parseYMD(state.selectedDate);
+      const monthFormatter = new Intl.DateTimeFormat(state.lang === "zh" ? "zh-CN" : "en-US", {
+        year: "numeric",
+        month: "long"
+      });
+      document.getElementById("currentMonthLabel").textContent = monthFormatter.format(dtSelected);
+
+      const dayNamesEn = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const dayNamesZh = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+
+      let html = "";
+      for (let i = 0; i < 7; i++) {
+        const ymd = addDaysYMD(mon, i);
+        const dayNum = Number(ymd.split("-")[2]);
+        const dayEvents = allEvents.filter(e => getEventDateInTz(e) === ymd);
+        const cats = [...new Set(dayEvents.map(e => e.category))].slice(0, 4);
+
+        const isSelected = state.viewMode === "week" || ymd === state.selectedDate;
+        const isExactSelected = ymd === state.selectedDate;
+        const isToday = ymd === todayYMD;
+
+        html += `
+          <button type="button" class="day-card ${isExactSelected ? "selected" : ""} ${isToday ? "is-today" : ""}"
+                  data-ymd="${ymd}" style="${state.viewMode === "week" && !isExactSelected ? "border-color:var(--brand-border);" : ""}">
+            <span class="day-name">${state.lang === "zh" ? dayNamesZh[i] : dayNamesEn[i]}</span>
+            <span class="day-num">${dayNum}</span>
+            <span class="day-dots">
+              ${cats.map(c => `<span class="mini-dot ${c}"></span>`).join("")}
+            </span>
+            <span class="day-count">${dayEvents.length ? `${dayEvents.length}` : "·"}</span>
+          </button>
+        `;
+      }
+      const strip = document.getElementById("weekStrip");
+      strip.innerHTML = html;
+      strip.querySelectorAll(".day-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedDate = btn.dataset.ymd;
+          state.viewMode = "day";
+          renderAll();
+        });
+      });
+    }
+
+    function renderTabsAndRegions() {
+      const dateSet = getActiveDateSet();
+      const dateScoped = getAllEvents().filter(e => dateSet.has(getEventDateInTz(e)));
+      const baseFiltered = dateScoped.filter(e => matchesFilters(e, true));
+
+      const categories = [
+        { id: "all", label: t("catAll"), count: baseFiltered.length },
+        { id: "macro", label: t("catMacro"), count: baseFiltered.filter(e => e.category === "macro").length },
+        { id: "earnings", label: t("catEarnings"), count: baseFiltered.filter(e => e.category === "earnings").length },
+        { id: "ipo", label: t("catIpo"), count: baseFiltered.filter(e => e.category === "ipo").length },
+        { id: "dividend", label: t("catDividend"), count: baseFiltered.filter(e => e.category === "dividend").length },
+        { id: "holiday", label: t("catHoliday"), count: baseFiltered.filter(e => e.category === "holiday").length }
+      ];
+
+      const tabsEl = document.getElementById("categoryTabs");
+      tabsEl.innerHTML = categories
+        .map(c => `
+          <button type="button" class="cat-tab ${state.category === c.id ? "active" : ""}" data-cat="${c.id}">
+            <span>${c.label}</span>
+            <span class="tab-badge">${c.count}</span>
+          </button>
+        `)
+        .join("");
+
+      tabsEl.querySelectorAll(".cat-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.category = btn.dataset.cat;
+          renderAll();
+        });
+      });
+
+      const regions = [
+        { id: "ALL", label: t("regAll") },
+        { id: "US", label: "🇺🇸 US" },
+        { id: "HK", label: "🇭🇰 HK" },
+        { id: "CN", label: "🇨🇳 CN" },
+        { id: "JP", label: "🇯🇵 JP" },
+        { id: "EU", label: "🇪🇺 EU" }
+      ];
+
+      const regEl = document.getElementById("regionFilters");
+      regEl.innerHTML = regions
+        .map(r => `
+          <button type="button" class="pill-btn ${state.region === r.id ? "active" : ""}" data-reg="${r.id}">
+            ${r.label}
+          </button>
+        `)
+        .join("");
+
+      regEl.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.region = btn.dataset.reg;
+          renderAll();
+        });
+      });
+    }
+
+    function renderSummaryCards(visibleEvents) {
+      const highCount = visibleEvents.filter(e => e.importance === 3).length;
+      const earnCount = visibleEvents.filter(e => e.category === "earnings").length;
+      const watchCount = state.watchlist.size;
+
+      const cards = [
+        {
+          label: t("kpiTotal"),
+          val: visibleEvents.length,
+          note: t("kpiTotalSub"),
+          icon: "📅",
+          bg: "var(--info-soft)"
+        },
+        {
+          label: t("kpiHigh"),
+          val: highCount,
+          note: t("kpiHighSub"),
+          icon: "⚡",
+          bg: "var(--brand-soft)"
+        },
+        {
+          label: t("kpiEarnings"),
+          val: earnCount,
+          note: t("kpiEarningsSub"),
+          icon: "📊",
+          bg: "rgba(168,85,247,0.14)"
+        },
+        {
+          label: t("kpiWatch"),
+          val: watchCount,
+          note: t("kpiWatchSub"),
+          icon: "★",
+          bg: "var(--up-soft)"
+        }
+      ];
+
+      document.getElementById("summaryGrid").innerHTML = cards
+        .map(c => `
+          <div class="summary-card">
+            <div>
+              <div class="summary-label">${c.label}</div>
+              <div class="summary-value">${c.val}</div>
+              <div class="summary-note">${c.note}</div>
+            </div>
+            <div class="summary-icon" style="background:${c.bg};">${c.icon}</div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function renderStars(n) {
+      let out = "";
+      for (let i = 1; i <= 3; i++) {
+        out += `<span class="${i <= n ? "star-on" : "star-off"}">★</span>`;
+      }
+      return `<span class="stars" title="${n}/3 Importance">${out}</span>`;
+    }
+
+    function renderMetricsColumns(ev) {
+      const outcomeCls = ev.outcome === "beat" ? "beat" : ev.outcome === "miss" ? "miss" : "";
+      const isPending = !ev.actual || ev.actual === "--" || ev.outcome === "pending";
+
+      if (ev.category === "macro") {
+        return `
+          <div class="metric-cell">
+            <span class="metric-label">${t("actual")}</span>
+            <span class="metric-val ${isPending ? "pending" : outcomeCls}">${ev.actual || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("forecast")}</span>
+            <span class="metric-val">${ev.forecast || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("previous")}</span>
+            <span class="metric-val">${ev.previous || "--"}</span>
+          </div>
+        `;
+      }
+
+      if (ev.category === "earnings") {
+        return `
+          <div class="metric-cell">
+            <span class="metric-label">${t("epsEst")}</span>
+            <span class="metric-val ${isPending ? "pending" : outcomeCls}">${ev.actual || "--"} / ${ev.forecast || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("revEst")}</span>
+            <span class="metric-val">${ev.previous || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="status-pill ${isPending ? "upcoming" : outcomeCls}">
+              ${isPending ? t("pending") : ev.outcome === "beat" ? t("beat") : t("miss")}
+            </span>
+          </div>
+        `;
+      }
+
+      if (ev.category === "ipo") {
+        return `
+          <div class="metric-cell">
+            <span class="metric-label">${t("offerPrice")}</span>
+            <span class="metric-val">${ev.actual || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("dealSize")}</span>
+            <span class="metric-val">${ev.forecast || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("listingStatus")}</span>
+            <span class="metric-val" style="color:var(--brand);">${ev.previous || "--"}</span>
+          </div>
+        `;
+      }
+
+      if (ev.category === "dividend") {
+        return `
+          <div class="metric-cell">
+            <span class="metric-label">${t("divAmount")}</span>
+            <span class="metric-val" style="color:var(--up);">${ev.actual || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("divYield")}</span>
+            <span class="metric-val">${ev.forecast || "--"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">${t("payDate")}</span>
+            <span class="metric-val">${ev.previous || "--"}</span>
+          </div>
+        `;
+      }
+
+      // Holiday
+      return `
+        <div class="metric-cell">
+          <span class="metric-label">${t("listingStatus")}</span>
+          <span class="metric-val" style="color:var(--warn);">${ev.actual || "Holiday"}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Schedule</span>
+          <span class="metric-val">${ev.forecast || "--"}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Exchange</span>
+          <span class="metric-val">${ev.previous || ev.region}</span>
+        </div>
+      `;
+    }
+
+    function renderEventStream() {
+      const dateSet = getActiveDateSet();
+      const all = getAllEvents();
+      const visible = all.filter(e => dateSet.has(getEventDateInTz(e)) && matchesFilters(e, false));
+
+      renderSummaryCards(visible);
+
+      const streamEl = document.getElementById("calendarStream");
+      if (visible.length === 0) {
+        streamEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div style="font-size:15px;font-weight:700;">${t("emptyTitle")}</div>
+            <div style="font-size:13px;color:var(--text-secondary);">${t("emptySub")}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" class="ctrl-btn" id="emptyWeekBtn">${t("modeWeek")}</button>
+              <button type="button" class="ctrl-btn primary" id="emptyResetBtn">${t("reset")}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("emptyWeekBtn").addEventListener("click", () => {
+          state.viewMode = "week";
+          renderAll();
+        });
+        document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
+        return;
+      }
+
+      // Group events by YYYY-MM-DD
+      const grouped = new Map();
+      visible.forEach(ev => {
+        const d = getEventDateInTz(ev);
+        if (!grouped.has(d)) grouped.set(d, []);
+        grouped.get(d).push(ev);
+      });
+
+      const sortedDates = [...grouped.keys()].sort();
+      const todayYMD = toYMD(new Date(), state.tz);
+      const dateHeaderFmt = new Intl.DateTimeFormat(state.lang === "zh" ? "zh-CN" : "en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+
+      let html = "";
+      sortedDates.forEach(ymd => {
+        const dayEvents = grouped.get(ymd);
+        // Also find any holidays on this date (even when filtering another tab, show subtle notice banner!)
+        const holidaysOnDay = all.filter(e => e.category === "holiday" && getEventDateInTz(e) === ymd);
+        const dt = parseYMD(ymd);
+        const isToday = ymd === todayYMD;
+
+        html += `<div class="date-section">`;
+        html += `
+          <div class="date-section-header">
+            <div class="date-section-title">
+              <span>${dateHeaderFmt.format(dt)}</span>
+              ${isToday ? `<span class="today-tag">${t("today")}</span>` : ""}
+            </div>
+            <span style="font-size:12px;color:var(--text-secondary);">${dayEvents.length} ${state.lang === "zh" ? "项事件" : "events"}</span>
+          </div>
+        `;
+
+        if (holidaysOnDay.length > 0 && state.category !== "holiday") {
+          holidaysOnDay.forEach(h => {
+            const hTitle = state.lang === "zh" ? (h.titleZh || h.titleEn) : h.titleEn;
+            html += `
+              <div class="holiday-banner">
+                <span>🏛️ ${FLAGS[h.region] || "🌐"}</span>
+                <span>${escapeHtml(hTitle)}</span>
+              </div>
+            `;
+          });
+        }
+
+        html += `<div class="event-list">`;
+        dayEvents.forEach(ev => {
+          const title = state.lang === "zh" ? (ev.titleZh || ev.titleEn) : ev.titleEn;
+          const desc = state.lang === "zh" ? (ev.descZh || ev.descEn || "") : (ev.descEn || "");
+          const starred = state.watchlist.has(ev.id);
+          const reminded = state.reminders.has(ev.id);
+          const timeText = getEventTimeInTz(ev);
+
+          let sessionBadge = "";
+          if (ev.session === "BMO") sessionBadge = `<span class="session-tag bmo">${t("bmo")}</span>`;
+          else if (ev.session === "AMC") sessionBadge = `<span class="session-tag amc">${t("amc")}</span>`;
+          else if (ev.allDay) sessionBadge = `<span class="session-tag allday">${t("allDay")}</span>`;
+
+          const leftVisual = ev.ticker
+            ? `<div class="ticker-avatar">${escapeHtml(ev.ticker.replace(".HK", "").slice(0, 4))}</div>`
+            : `<span class="type-chip ${ev.category}">${ev.category}</span>`;
+
+          html += `
+            <div class="event-row" data-id="${ev.id}">
+              <div class="col-time">
+                <span>${timeText}</span>
+                ${sessionBadge}
+              </div>
+              <div class="col-market">
+                <span class="flag">${FLAGS[ev.region] || "🌐"}</span>
+                <span>${ev.region}</span>
+              </div>
+              <div class="col-stars">
+                ${renderStars(ev.importance || 2)}
+              </div>
+              <div class="col-main">
+                ${leftVisual}
+                <div class="event-title-wrap">
+                  <div class="event-title">
+                    ${ev.ticker ? `<span class="ticker-code">${escapeHtml(ev.ticker)}</span>` : ""}
+                    <span>${escapeHtml(title)}</span>
+                  </div>
+                  ${desc ? `<div class="event-sub">${escapeHtml(desc)}</div>` : ""}
+                </div>
+              </div>
+              <div class="col-metrics">
+                ${renderMetricsColumns(ev)}
+              </div>
+              <div class="col-actions">
+                <button type="button" class="icon-btn watch-btn ${starred ? "starred" : ""}" data-id="${ev.id}" title="Watchlist">
+                  ${starred ? "★" : "☆"}
+                </button>
+                <button type="button" class="icon-btn ics-btn ${reminded ? "reminded" : ""}" data-id="${ev.id}" title="Download .ics Reminder">
+                  📅
+                </button>
+                <button type="button" class="icon-btn detail-btn" data-id="${ev.id}" title="View Details">
+                  ›
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      });
+
+      streamEl.innerHTML = html;
+
+      // Bind row & button listeners
+      streamEl.querySelectorAll(".watch-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          if (state.watchlist.has(id)) state.watchlist.delete(id);
+          else state.watchlist.add(id);
+          saveSet(STORAGE_KEYS.WATCHLIST, state.watchlist);
+          renderAll();
+        });
+      });
+
+      streamEl.querySelectorAll(".ics-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const ev = getAllEvents().find(x => x.id === btn.dataset.id);
+          if (ev) downloadIcs(ev);
+        });
+      });
+
+      streamEl.querySelectorAll(".event-row").forEach(row => {
+        row.addEventListener("click", () => openDetailModal(row.dataset.id));
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* =========================================================================
+       DETAIL MODAL & SVG HISTORICAL TREND CHART
+       ========================================================================= */
+    function buildHistorySvg(history) {
+      if (!history || !history.length) return "";
+      const w = 500, h = 155, padX = 36, padY = 24;
+      const vals = [];
+      history.forEach(pt => {
+        if (typeof pt.act === "number") vals.push(pt.act);
+        if (typeof pt.est === "number") vals.push(pt.est);
+      });
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
+
+      const stepX = (w - padX * 2) / Math.max(history.length - 1, 1);
+      const yFor = v => h - padY - ((v - minV) / span) * (h - padY * 2 - 12);
+
+      let actPts = [], estPts = [], circles = "", labels = "";
+      history.forEach((pt, idx) => {
+        const x = padX + idx * stepX;
+        const yAct = yFor(pt.act);
+        const yEst = yFor(pt.est);
+        actPts.push(`${x},${yAct}`);
+        estPts.push(`${x},${yEst}`);
+
+        circles += `
+          <circle cx="${x}" cy="${yEst}" r="3.5" fill="#64748b" />
+          <circle cx="${x}" cy="${yAct}" r="4.5" fill="#ff6900" />
+          <text x="${x}" y="${yAct - 9}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.88">${pt.act}</text>
+        `;
+        labels += `<text x="${x}" y="${h - 5}" text-anchor="middle" font-size="10.5" fill="#94a3b8">${escapeHtml(pt.label)}</text>`;
+      });
+
+      return `
+        <div class="chart-box">
+          <div class="chart-header">
+            <span style="font-weight:600;">${t("historyTitle")}</span>
+            <div class="chart-legend">
+              <span class="legend-item"><span style="width:9px;height:9px;border-radius:50%;background:#ff6900;display:inline-block;"></span> ${t("actual")}</span>
+              <span class="legend-item"><span style="width:9px;height:9px;border-radius:50%;background:#64748b;display:inline-block;"></span> ${t("forecast")}</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${w} ${h}" width="100%" height="155" role="img" aria-label="Historical trend chart">
+            <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#334155" stroke-dasharray="3 3" />
+            <polyline fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" points="${estPts.join(" ")}" />
+            <polyline fill="none" stroke="#ff6900" stroke-width="2.4" points="${actPts.join(" ")}" />
+            ${circles}
+            ${labels}
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildGoogleCalUrl(ev) {
+      const title = state.lang === "zh" ? (ev.titleZh || ev.titleEn) : ev.titleEn;
+      const desc = state.lang === "zh" ? (ev.descZh || ev.descEn || "") : (ev.descEn || "");
+      let datesParam = "";
+      if (ev.allDay) {
+        const d1 = ev.dateStr.replace(/-/g, "");
+        const d2 = addDaysYMD(ev.dateStr, 1).replace(/-/g, "");
+        datesParam = `${d1}/${d2}`;
+      } else {
+        const start = new Date(ev.ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        const end = new Date(ev.ts + 30 * 60000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        datesParam = `${start}/${end}`;
+      }
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `[${ev.region}] ${title}`,
+        details: desc,
+        dates: datesParam
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function openDetailModal(id) {
+      const ev = getAllEvents().find(x => x.id === id);
+      if (!ev) return;
+      state.activeModalEventId = id;
+
+      const title = state.lang === "zh" ? (ev.titleZh || ev.titleEn) : ev.titleEn;
+      const desc = state.lang === "zh" ? (ev.descZh || ev.descEn || "") : (ev.descEn || "");
+      const ymd = getEventDateInTz(ev);
+      const timeStr = getEventTimeInTz(ev);
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="type-chip ${ev.category}">${ev.category}</span>
+        <span style="font-size:13px;">${FLAGS[ev.region] || "🌐"} ${ev.region}</span>
+        ${renderStars(ev.importance || 2)}
+        ${ev.ticker ? `<span class="ticker-code">${escapeHtml(ev.ticker)}</span>` : ""}
+      `;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMeta").textContent = `${ymd} · ${timeStr}`;
+
+      const l1 = ev.category === "earnings" ? t("epsEst") : ev.category === "ipo" ? t("offerPrice") : ev.category === "dividend" ? t("divAmount") : t("actual");
+      const l2 = ev.category === "earnings" ? "Consensus EPS" : ev.category === "ipo" ? t("dealSize") : ev.category === "dividend" ? t("divYield") : t("forecast");
+      const l3 = ev.category === "earnings" ? t("revEst") : ev.category === "dividend" ? t("payDate") : t("previous");
+
+      document.getElementById("modalBody").innerHTML = `
+        <div class="detail-stats">
+          <div class="detail-stat-box">
+            <div class="metric-label">${l1}</div>
+            <div style="font-size:17px;font-weight:700;margin-top:3px;color:var(--brand);">${escapeHtml(ev.actual || "--")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="metric-label">${l2}</div>
+            <div style="font-size:17px;font-weight:700;margin-top:3px;">${escapeHtml(ev.forecast || "--")}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="metric-label">${l3}</div>
+            <div style="font-size:17px;font-weight:700;margin-top:3px;">${escapeHtml(ev.previous || "--")}</div>
+          </div>
+        </div>
+        ${buildHistorySvg(ev.history)}
+        <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);padding:13px 14px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:5px;">${t("impactTitle")}</div>
+          <div style="font-size:13px;color:var(--text-primary);line-height:1.55;">
+            ${escapeHtml(desc || "Scheduled market calendar event.")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("modalGcalLink").href = buildGoogleCalUrl(ev);
+
+      const isCustom = state.customEvents.some(c => c.id === ev.id);
+      const delBtn = document.getElementById("modalDeleteBtn");
+      delBtn.style.display = isCustom ? "inline-flex" : "none";
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    /* =========================================================================
+       ICS CALENDAR DOWNLOAD & DAILY DIGEST SHARE
+       ========================================================================= */
+    function downloadIcs(ev) {
+      const title = state.lang === "zh" ? (ev.titleZh || ev.titleEn) : ev.titleEn;
+      const desc = (state.lang === "zh" ? (ev.descZh || ev.descEn || "") : (ev.descEn || "")).replace(/\n/g, " ");
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+      let dtStartLine = "", dtEndLine = "";
+      if (ev.allDay) {
+        const d1 = ev.dateStr.replace(/-/g, "");
+        const d2 = addDaysYMD(ev.dateStr, 1).replace(/-/g, "");
+        dtStartLine = `DTSTART;VALUE=DATE:${d1}`;
+        dtEndLine = `DTEND;VALUE=DATE:${d2}`;
+      } else {
+        const s = new Date(ev.ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        const e = new Date(ev.ts + 30 * 60000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+        dtStartLine = `DTSTART:${s}`;
+        dtEndLine = `DTEND:${e}`;
+      }
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//MarketCal//Financial Calendar//EN",
+        "BEGIN:VEVENT",
+        `UID:${ev.id}@marketcal.local`,
+        `DTSTAMP:${nowStamp}`,
+        dtStartLine,
+        dtEndLine,
+        `SUMMARY:[${ev.region}] ${title}`,
+        `DESCRIPTION:${desc} (Forecast: ${ev.forecast || "--"} | Prev: ${ev.previous || "--"})`,
+        "BEGIN:VALARM",
+        "TRIGGER:-PT15M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Market Event Reminder",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${ev.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      state.reminders.add(ev.id);
+      saveSet(STORAGE_KEYS.REMINDERS, state.reminders);
+      renderEventStream();
+      showToast(t("icsAdded"));
+    }
+
+    function copyDigest() {
+      const dateSet = getActiveDateSet();
+      const visible = getAllEvents().filter(e => dateSet.has(getEventDateInTz(e)) && matchesFilters(e, false));
+      const header = state.lang === "zh"
+        ? `📅 【财经日历简报】${state.viewMode === "week" ? "本周重点日程" : state.selectedDate}`
+        : `📅 [Market Calendar Digest] ${state.viewMode === "week" ? "Weekly Schedule" : state.selectedDate}`;
+
+      const lines = [header, "────────────────────────"];
+      visible.forEach(ev => {
+        const ymd = getEventDateInTz(ev);
+        const hm = getEventTimeInTz(ev);
+        const stars = "★".repeat(ev.importance || 2);
+        const title = state.lang === "zh" ? (ev.titleZh || ev.titleEn) : ev.titleEn;
+        const prefix = state.viewMode === "week" ? `${ymd.slice(5)} ${hm}` : hm;
+        lines.push(`${prefix} | ${FLAGS[ev.region] || ""} ${stars} ${ev.ticker ? `[${ev.ticker}] ` : ""}${title} (Est: ${ev.forecast || "--"})`);
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        showToast(t("digestCopied"));
+      });
+    }
+
+    function resetFilters() {
+      state.category = "all";
+      state.region = "ALL";
+      state.highOnly = false;
+      state.watchlistOnly = false;
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      renderAll();
+    }
+
+    function renderAll() {
+      renderStaticLabels();
+      renderWeekStrip();
+      renderTabsAndRegions();
+      renderEventStream();
+      updateClockAndSessions();
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    function initListeners() {
+      document.getElementById("langBtn").addEventListener("click", () => {
+        state.lang = state.lang === "en" ? "zh" : "en";
+        localStorage.setItem(STORAGE_KEYS.LANG, state.lang);
+        renderAll();
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+        renderStaticLabels();
+      });
+
+      document.getElementById("tzSelect").addEventListener("change", e => {
+        state.tz = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.TZ, state.tz);
+        renderAll();
+      });
+
+      document.getElementById("digestBtn").addEventListener("click", copyDigest);
+
+      document.getElementById("modeDayBtn").addEventListener("click", () => {
+        state.viewMode = "day";
+        renderAll();
+      });
+
+      document.getElementById("modeWeekBtn").addEventListener("click", () => {
+        state.viewMode = "week";
+        renderAll();
+      });
+
+      document.getElementById("todayBtn").addEventListener("click", () => {
+        state.selectedDate = toYMD(new Date(), state.tz);
+        renderAll();
+      });
+
+      document.getElementById("datePickerInput").addEventListener("change", e => {
+        if (e.target.value) {
+          state.selectedDate = e.target.value;
+          state.viewMode = "day";
+          renderAll();
+        }
+      });
+
+      document.getElementById("prevWeekBtn").addEventListener("click", () => {
+        state.selectedDate = addDaysYMD(state.selectedDate, -7);
+        renderAll();
+      });
+
+      document.getElementById("nextWeekBtn").addEventListener("click", () => {
+        state.selectedDate = addDaysYMD(state.selectedDate, 7);
+        renderAll();
+      });
+
+      document.getElementById("highOnlyBtn").addEventListener("click", () => {
+        state.highOnly = !state.highOnly;
+        renderAll();
+      });
+
+      document.getElementById("watchlistOnlyBtn").addEventListener("click", () => {
+        state.watchlistOnly = !state.watchlistOnly;
+        renderAll();
+      });
+
+      document.getElementById("resetFilterBtn").addEventListener("click", resetFilters);
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderAll();
+      });
+
+      // Detail modal controls
+      const detailModal = document.getElementById("detailModal");
+      document.getElementById("closeDetailBtn").addEventListener("click", () => detailModal.classList.remove("open"));
+      detailModal.addEventListener("click", e => {
+        if (e.target === detailModal) detailModal.classList.remove("open");
+      });
+
+      document.getElementById("modalIcsBtn").addEventListener("click", () => {
+        const ev = getAllEvents().find(x => x.id === state.activeModalEventId);
+        if (ev) downloadIcs(ev);
+      });
+
+      document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+        state.customEvents = state.customEvents.filter(c => c.id !== state.activeModalEventId);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_EVENTS, JSON.stringify(state.customEvents));
+        detailModal.classList.remove("open");
+        renderAll();
+        showToast(t("eventDeleted"));
+      });
+
+      // Add Custom Event modal controls
+      const addModal = document.getElementById("addModal");
+      document.getElementById("addEventBtn").addEventListener("click", () => {
+        document.getElementById("fDate").value = state.selectedDate;
+        addModal.classList.add("open");
+      });
+      document.getElementById("closeAddBtn").addEventListener("click", () => addModal.classList.remove("open"));
+      document.getElementById("cancelAddBtn").addEventListener("click", () => addModal.classList.remove("open"));
+      addModal.addEventListener("click", e => {
+        if (e.target === addModal) addModal.classList.remove("open");
+      });
+
+      document.getElementById("addEventForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const cat = document.getElementById("fCategory").value;
+        const reg = document.getElementById("fRegion").value;
+        const dateVal = document.getElementById("fDate").value;
+        const timeVal = document.getElementById("fTime").value;
+        const titleVal = document.getElementById("fTitle").value.trim();
+        const tickerVal = document.getElementById("fTicker").value.trim();
+        const impVal = Number(document.getElementById("fImportance").value);
+        const actVal = document.getElementById("fActual").value.trim() || "--";
+        const estVal = document.getElementById("fForecast").value.trim() || "--";
+        const prevVal = document.getElementById("fPrevious").value.trim() || "--";
+        const sessVal = document.getElementById("fSession").value;
+        const notesVal = document.getElementById("fNotes").value.trim();
+
+        const isAllDay = !timeVal || sessVal === "ALLDAY" || cat === "holiday";
+        let ts = makeUtcTimestamp(dateVal, 0, 0);
+        if (!isAllDay) {
+          const [hh, mm] = timeVal.split(":").map(Number);
+          const [y, m, d] = dateVal.split("-").map(Number);
+          ts = new Date(y, m - 1, d, hh, mm, 0).getTime();
+        }
+
+        const newEv = {
+          id: "cust-" + Date.now(),
+          ts,
+          dateStr: dateVal,
+          allDay: isAllDay,
+          category: cat,
+          region: reg,
+          importance: impVal,
+          ticker: tickerVal || undefined,
+          session: sessVal === "ALLDAY" ? "" : sessVal,
+          titleEn: titleVal,
+          titleZh: titleVal,
+          actual: actVal,
+          forecast: estVal,
+          previous: prevVal,
+          outcome: actVal === "--" ? "pending" : "inline",
+          descEn: notesVal,
+          descZh: notesVal
+        };
+
+        state.customEvents.push(newEv);
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_EVENTS, JSON.stringify(state.customEvents));
+        state.selectedDate = dateVal;
+        addModal.classList.remove("open");
+        e.target.reset();
+        renderAll();
+        showToast(t("eventAdded"));
+      });
+
+      // JSON Export / Import / Reset
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(getAllEvents(), null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "market-calendar-events.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed)) {
+              state.baseEvents = [];
+              state.customEvents = parsed;
+              localStorage.setItem(STORAGE_KEYS.CUSTOM_EVENTS, JSON.stringify(parsed));
+              renderAll();
+              showToast(`Imported ${parsed.length} events`);
+            }
+          } catch (err) {
+            alert("Invalid JSON format.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("resetDataBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEYS.CUSTOM_EVENTS);
+        state.customEvents = [];
+        state.baseEvents = buildDefaultEvents();
+        renderAll();
+        showToast("Default demo schedule restored");
+      });
+    }
+
+    initListeners();
+    renderAll();
+    if (EXTERNAL_JSON_URL) {
+      fetch(EXTERNAL_JSON_URL)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (Array.isArray(data)) {
+            state.baseEvents = data;
+            renderAll();
+          }
+        })
+        .catch(() => {});
+    }
+    setInterval(updateClockAndSessions, 1000);
+  </script>
+</body>
+</html>
